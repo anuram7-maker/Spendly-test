@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+
+{% block title %}Terms and Conditions — Spendly{% endblock %}
+
+{% block content %}
+
+<section class="legal-section">
+    <div class="legal-inner">
+        <header class="legal-header">
+            <div class="hero-badge">Legal</div>
+            <h1 class="legal-title">Terms and Conditions</h1>
+            <p class="legal-updated">Last updated: December 2026</p>
+        </header>
+
+        <div class="legal-card">
+            <h2 class="legal-heading">1. Acceptance of Terms</h2>
+            <p class="legal-body">By creating an account or using Spendly, you agree to these Terms and Conditions. If you do not agree, please do not use the service.</p>
+
+            <h2 class="legal-heading">2. Use of Service</h2>
+            <p class="legal-body">Spendly is a personal expense tracker. You may use it to record, view and filter your own expenses for personal, non-commercial purposes. You agree not to misuse the service, attempt to access other users' accounts, or interfere with its operation.</p>
+
+            <h2 class="legal-heading">3. User Data</h2>
+            <p class="legal-body">You are responsible for the accuracy of the information you enter, including your account details and expense records. Your expense data is associated with your account and is visible only to you through the app. Keep your login credentials confidential and notify us promptly if you suspect unauthorised access.</p>
+
+            <h2 class="legal-heading">4. Limitations of Liability</h2>
+            <p class="legal-body">Spendly is provided "as is" and "as available". It is a record-keeping tool, not financial advice. To the fullest extent permitted by law, we are not liable for any indirect, incidental or consequential loss arising from your use of the service, including decisions made based on the figures it displays.</p>
+
+            <h2 class="legal-heading">5. Changes to Terms</h2>
+            <p class="legal-body">We may update these Terms from time to time. When we do, we will revise the "Last updated" date above. Continued use of Spendly after changes take effect means you accept the updated Terms.</p>
+        </div>
+
+        <p class="legal-back"><a href="{{ url_for('landing') }}">&larr; Back to home</a></p>
+    </div>
+</section>
+
+{% endblock %}

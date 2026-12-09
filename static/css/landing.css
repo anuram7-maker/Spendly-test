@@ -1,0 +1,207 @@
+/* ------------------------------------------------------------------ */
+/* Landing page — hero section (matches the Spendly hero design)       */
+/* Loaded after style.css, so these rules take precedence.             */
+/* ------------------------------------------------------------------ */
+
+.hero {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    max-width: 100%;
+    margin: 0 auto;
+    padding: 4rem 1.5rem 3rem;
+    gap: 0;
+}
+
+.hero-inner {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 100%;
+    max-width: 680px;
+}
+
+/* Badge */
+.hero-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    background: #ecfdf5;
+    border: 1px solid #a7f3d0;
+    color: #047857;
+    font-size: 0.875rem;
+    font-weight: 500;
+    letter-spacing: normal;
+    text-transform: none;
+    padding: 0.45rem 1rem;
+    border-radius: 999px;
+    margin-bottom: 2rem;
+}
+
+.hero-badge::before {
+    content: "";
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #10b981;
+    flex-shrink: 0;
+}
+
+/* Title */
+.hero-title {
+    font-family: var(--font-body);
+    font-size: clamp(2.25rem, 7vw, 3.5rem);
+    font-weight: 800;
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+    color: #1b2440;
+    margin: 0 0 1.25rem;
+}
+
+.hero-title em {
+    font-style: normal;
+    color: #16a67c;
+}
+
+/* Subtitle */
+.hero-subtitle {
+    font-size: 1.1rem;
+    color: #6b7280;
+    line-height: 1.6;
+    max-width: 480px;
+    margin: 0 auto 2.5rem;
+}
+
+/* Buttons */
+.hero-actions {
+    display: flex;
+    gap: 0;
+    width: 100%;
+    max-width: 460px;
+    justify-content: center;
+}
+
+.hero-btn {
+    flex: 1 1 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0.95rem 1.5rem;
+    background: #111827;
+    color: #ffffff;
+    font-family: var(--font-body);
+    font-size: 1rem;
+    font-weight: 600;
+    text-decoration: none;
+    border-radius: 10px;
+    transition: background 0.2s ease;
+}
+
+.hero-btn:hover { background: #1f2937; }
+
+/* Product preview card */
+.hero-visual {
+    display: flex;
+    justify-content: center;
+    width: 100%;
+    max-width: 560px;
+    margin-top: 3.5rem;
+}
+
+.hero-mock-card {
+    width: 100%;
+    background: #f9fafb;
+    border: 1px solid #e5e7eb;
+    border-radius: 16px;
+    padding: 1.25rem;
+    text-align: left;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.05);
+}
+
+.hero-mock-dots {
+    display: flex;
+    gap: 6px;
+    margin-bottom: 1rem;
+}
+
+.hero-mock-dots span {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+}
+
+.hero-mock-dots span:nth-child(1) { background: #ff5f57; }
+.hero-mock-dots span:nth-child(2) { background: #febc2e; }
+.hero-mock-dots span:nth-child(3) { background: #28c840; }
+
+.hero-mock-stat {
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+    background: #ffffff;
+    border: 1px solid #e5e7eb;
+    border-radius: 12px;
+    padding: 0.9rem 1.1rem;
+    margin-bottom: 0.6rem;
+}
+
+.hero-mock-label {
+    font-size: 0.8rem;
+    color: #9ca3af;
+}
+
+.hero-mock-value {
+    font-size: 1.6rem;
+    font-weight: 700;
+    color: #111827;
+    line-height: 1.3;
+}
+
+.hero-mock-note {
+    font-size: 0.8rem;
+    color: #9ca3af;
+}
+
+.hero-mock-note.is-negative { color: #ef4444; }
+.hero-mock-note.is-positive { color: #10b981; }
+
+.hero-mock-bars {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    margin-top: 1.25rem;
+}
+
+.hero-mock-bar-row {
+    display: grid;
+    grid-template-columns: 60px 1fr;
+    align-items: center;
+    gap: 0.6rem;
+    font-size: 0.8rem;
+    color: #374151;
+}
+
+.hero-mock-track {
+    height: 8px;
+    background: #e5e7eb;
+    border-radius: 999px;
+    overflow: hidden;
+}
+
+.hero-mock-fill {
+    height: 100%;
+    border-radius: 999px;
+}
+
+.hero-mock-fill.is-food { background: #f59e0b; }
+.hero-mock-fill.is-travel { background: #3b82f6; }
+.hero-mock-fill.is-bills { background: #8b5cf6; }
+
+/* Responsive */
+@media (max-width: 600px) {
+    .hero { padding: 3rem 1rem 2rem; }
+    .hero-title { font-size: 2.25rem; }
+    .hero-visual { margin-top: 2.5rem; }
+    .hero-mock-value { font-size: 1.4rem; }
+}
