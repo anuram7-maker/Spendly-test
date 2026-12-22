@@ -19,7 +19,9 @@ def get_db():
 
 def init_db():
     """Create tables if they do not exist. Safe to call repeatedly."""
-    categories_sql = ", ".join(f"'{c}'" for c in CATEGORIES)  # constants, not user input
+    # Deliberate exception to the "no f-strings in SQL" rule: DDL cannot take bound parameters,
+    # and this list comes from the CATEGORIES constant (single source), never from user input.
+    categories_sql = ", ".join(f"'{c}'" for c in CATEGORIES)
     conn = get_db()
     try:
         conn.executescript(

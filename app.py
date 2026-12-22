@@ -1,5 +1,8 @@
 import calendar
+import hmac
 import math
+import os
+import secrets
 import sqlite3
 from datetime import date, datetime
 
@@ -10,17 +13,40 @@ from database import queries
 from database.db import CATEGORIES, create_user, get_db, get_user_by_email, get_user_by_id, init_db, seed_db
 
 app = Flask(__name__)
-app.secret_key = "dev-secret-key-change-in-production"
+# Set SECRET_KEY in the environment for any real deployment; the fallback is for local dev only.
+app.secret_key = os.environ.get("SECRET_KEY", "dev-secret-key-change-in-production")
 
 with app.app_context():
     init_db()
     seed_db()
 
 
+def _csrf_token():
+    if "csrf_token" not in session:
+        session["csrf_token"] = secrets.token_hex(16)
+    return session["csrf_token"]
+
+
+@app.before_request
+def _check_csrf():
+    """Reject POSTs without the session's CSRF token. Off under TESTING unless CSRF_FORCE is set."""
+    if request.method != "POST":
+        return
+    if app.config.get("TESTING") and not app.config.get("CSRF_FORCE"):
+        return
+    expected = session.get("csrf_token")
+    sent = request.form.get("csrf_token", "")
+    if not expected or not hmac.compare_digest(sent, expected):
+        abort(400)
+
+
 @app.context_processor
 def inject_current_user():
     user_id = session.get("user_id")
-    return {"current_user": get_user_by_id(user_id) if user_id else None}
+    user = get_user_by_id(user_id) if user_id else None
+    # Expose only what templates need, never the password hash.
+    current = {"id": user["id"], "name": user["name"], "email": user["email"]} if user else None
+    return {"current_user": current, "csrf_token": _csrf_token}
 
 
 # ------------------------------------------------------------------ #
@@ -36,8 +62,6 @@ def landing():
 def register():
     if request.method == "GET":
         return render_template("register.html")
-    if request.method != "POST":
-        abort(405)
 
     name = request.form.get("name", "").strip()
     email = request.form.get("email", "").strip().lower()
@@ -67,8 +91,6 @@ def register():
 def login():
     if request.method == "GET":
         return render_template("login.html")
-    if request.method != "POST":
-        abort(405)
 
     email = request.form.get("email", "").strip().lower()
     password = request.form.get("password", "")
@@ -94,7 +116,7 @@ def privacy():
 
 
 # ------------------------------------------------------------------ #
-# Placeholder routes — students will implement these                  #
+# Session and profile                                                 #
 # ------------------------------------------------------------------ #
 
 @app.route("/logout")
@@ -222,14 +244,16 @@ def add_expense():
         return render_template(
             "add_expense.html", categories=CATEGORIES, form={"date": date.today().isoformat()}
         )
-    if request.method != "POST":
-        abort(405)
 
     form = _read_expense_form()
     error, clean = _validate_expense_form(form)
     if error:
         flash(error, "error")
         return render_template("add_expense.html", categories=CATEGORIES, form=form)
+
+    if get_user_by_id(session["user_id"]) is None:  # stale session (user no longer exists)
+        session.clear()
+        return redirect(url_for("login"))
 
     queries.insert_expense(
         session["user_id"], clean["amount"], clean["category"], clean["date"], clean["description"]
@@ -242,8 +266,6 @@ def add_expense():
 def edit_expense(id):
     if not session.get("user_id"):
         return redirect(url_for("login"))
-    if request.method not in ("GET", "POST"):
-        abort(405)
 
     user_id = session["user_id"]
     expense = queries.get_expense_by_id(id, user_id)
@@ -280,9 +302,7 @@ def delete_expense(id):
         return redirect(url_for("login"))
 
     user_id = session["user_id"]
-    if queries.get_expense_by_id(id, user_id) is None:
-        abort(404)
-    if not queries.delete_expense(id, user_id):  # vanished between check and delete
+    if not queries.delete_expense(id, user_id):  # not found, or not this user's expense
         abort(404)
     flash("Expense deleted.", "success")
     return redirect(url_for("profile"))

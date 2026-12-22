@@ -218,3 +218,38 @@ def test_huge_amount_rejected_or_profile_still_renders(client, empty_user):
     page = client.get("/profile")
     assert page.status_code == 200
     assert "₹inf" not in page.get_data(as_text=True).lower()
+
+
+# ---- CSRF, stale session, secret key (added with the review fixes) ----
+
+import app as _app_module  # noqa: E402
+
+
+@pytest.fixture()
+def csrf_client(client):
+    _app_module.app.config["CSRF_FORCE"] = True
+    yield client
+    _app_module.app.config.pop("CSRF_FORCE", None)
+
+
+def test_post_without_csrf_token_is_rejected(csrf_client):
+    assert csrf_client.post("/login", data={"email": "demo@spendly.com", "password": "demo123"}).status_code == 400
+
+
+def test_post_with_valid_csrf_token_is_accepted(csrf_client):
+    html = csrf_client.get("/login").get_data(as_text=True)
+    token = html.split('name="csrf_token" value="')[1].split('"')[0]
+    r = csrf_client.post("/login", data={"email": "demo@spendly.com", "password": "demo123", "csrf_token": token})
+    assert r.status_code == 302
+
+
+def test_post_with_wrong_csrf_token_is_rejected(csrf_client):
+    csrf_client.get("/login")
+    assert csrf_client.post("/login", data={"email": "x", "password": "y", "csrf_token": "bad"}).status_code == 400
+
+
+def test_add_expense_with_stale_session_redirects_to_login(client):
+    with client.session_transaction() as s:
+        s["user_id"] = 9999
+    r = client.post("/expenses/add", data={"amount": "5", "category": "Food", "date": "2025-01-01"})
+    assert r.status_code == 302 and "/login" in r.headers["Location"]
